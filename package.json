@@ -1,0 +1,8 @@
+{
+  "name": "mini-garaje",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Mini Garaje: colección interactiva de carritos con juegos, escáner con IA y póster",
+  "dependencies": { "@anthropic-ai/sdk": "latest" }
+}

@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Mini Garaje — Colección interactiva de carritos</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;700&family=Nunito:wght@700;800;900&family=Racing+Sans+One&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
+</head>
+<body>
+<header class="top">
+  <div class="in">
+    <div class="logo">🏎️</div>
+    <div><h1 class="fun">Mini Garaje</h1><small>Garaje de <b id="pName">…</b></small></div>
+    <div class="pills"><span class="pill">🏅 <span id="pLvl">…</span></span><span class="pill">🪙 <span id="pCoins">0</span></span></div>
+  </div>
+  <div class="checker"></div>
+</header>
+<main class="wrap" id="view"></main>
+<nav class="nav" id="nav"><div class="in"></div></nav>
+<script src="data/garage.js"></script>
+<script src="core.js"></script>
+<script src="art.js"></script>
+<script src="views.js"></script>
+<script src="games.js"></script>
+<script src="scan.js"></script>
+<script src="ux.js"></script>
+<script src="fx.js"></script>
+<script src="web.js"></script>
+<script>
+(function boot(){
+  $('#nav .in').innerHTML = NAV.map(n => `<button data-act="tab" data-v="${n[0]}"><span class="e">${n[1]}</span>${n[2]}</button>`).join('');
+  const h = (location.hash||'').replace('#','');
+  TAB = NAV.some(n => n[0]===h) ? h : 'garaje';
+  render();
+  addEventListener('hashchange', () => { const x=(location.hash||'').replace('#',''); if (NAV.some(n=>n[0]===x) && x!==TAB) go(x); });
+  document.addEventListener('keydown', e => { if (e.key==='Escape') { if (STAGE) closeStage(); else closeSheet(); } });
+})();
+</script>
+</body>
+</html>
