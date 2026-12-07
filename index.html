@@ -3,6 +3,11 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="Mini Garaje: la colección de carritos de tu hijo convertida en juego, con fichas, carreras, escáner con IA y póster.">
+<meta name="theme-color" content="#0a4bd6">
+<link rel="icon" href="img/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="img/icon-192.png">
+<link rel="manifest" href="manifest.webmanifest">
 <title>Mini Garaje — Colección interactiva de carritos</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -32,6 +37,7 @@
 <script src="race3d.js"></script>
 <script src="photos.js"></script>
 <script src="web.js"></script>
+<script src="polish.js"></script>
 <script>
 (function boot(){
   $('#nav .in').innerHTML = NAV.map(n => `<button data-act="tab" data-v="${n[0]}"><span class="e">${n[1]}</span>${n[2]}</button>`).join('');

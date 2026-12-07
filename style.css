@@ -252,3 +252,10 @@ h2.sec{font-family:'Racing Sans One','Fredoka',sans-serif;font-style:italic;font
 .stage{background:radial-gradient(900px 500px at 50% 0,#1e4fc0,#0a1f4d 70%)}
 .top h1{font-size:22px;white-space:nowrap}
 @media(max-width:380px){.top h1{font-size:19px}}
+
+/* ===== v6: pulido ===== */
+.vseg button{min-height:42px;padding:8px 12px}
+.kpi small,.tile .num,.tile .rp{font-size:12px}
+@media(max-width:420px){.kpi small{font-size:12px}.kpi{padding:8px 2px}}
+.vbar .btn.sm{min-height:42px}
+.btn:focus-visible,.x:focus-visible,.gcard:focus-visible,.nav button:focus-visible,.search:focus-visible{outline:4px solid var(--orange);outline-offset:2px}
