@@ -13,7 +13,7 @@ const REALPH = {
   18: { a: 'Kenneth Britishracer', l: 'CC BY-SA 3.0', u: 'https://commons.wikimedia.org/wiki/File:Civic_R_EK9_1.JPG' },
   12: { a: 'Asurnipal', l: 'CC BY-SA 4.0', u: 'https://commons.wikimedia.org/wiki/File:Innsbruck-Mack_Truck_Super_Liner-Econodyne-11ASD.jpg' }
 };
-const REAL_OK = new Set([24, 26, 69, 73, 80, 81, 96, 103]); // se actualiza según los archivos presentes en img/real
+const REAL_OK = new Set([18, 24, 26, 69, 73, 80, 81, 96, 103]); // se actualiza según los archivos presentes en img/real
 const _openCarP = openCar;
 openCar = function (id) {
   _openCarP(id); const c = CUR; if (!c || c.custom || !REAL_OK.has(c.id)) return; const o = REALPH[c.id];
