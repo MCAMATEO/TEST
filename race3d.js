@@ -34,11 +34,11 @@ function drawRear(ctx, x, y, w, c, o) {
 function race3dGame() {
   const me = selCar(), pool = shuffle(cars().filter(c => c.id !== me.id && !['boat', 'jet'].includes(c.tipo))).slice(0, 7);
   openStage('🏎️ Gran Premio 3D', body => {
-    body.innerHTML = `<div class="row" style="justify-content:center"><span class="pill" id="g3pos">🏁 8º</span><span class="pill" id="g3star">⭐ 0</span><span class="pill" id="g3kmh">0 km/h</span></div><div class="semaforo" id="sem"><i></i><i></i><i></i></div><canvas class="cv" id="cv" width="640" height="400"></canvas><div class="prog" style="width:100%;max-width:760px"><i id="g3prog" style="width:0"></i></div><div class="row" style="width:100%;max-width:760px"><button class="bigbtn grow" id="bL" style="font-size:36px;padding:16px">◀</button><button class="bigbtn grow" id="bR" style="font-size:36px;padding:16px">▶</button></div><div class="hint">El carro acelera solo. Gira con ◀ ▶, pasa a los demás y agarra ⭐</div>`;
+    body.innerHTML = `<div class="row" style="justify-content:center"><span class="pill" id="g3pos">🏁 8º</span><span class="pill" id="g3star">⭐ 0</span><span class="pill" id="g3kmh">0 km/h</span></div><div class="semaforo" id="sem"><i></i><i></i><i></i></div><canvas class="cv" id="cv" width="640" height="400"></canvas><div class="prog" style="width:100%;max-width:760px"><i id="g3prog" style="width:0"></i></div><div class="row" style="width:100%;max-width:760px"><button class="bigbtn grow" id="bL" style="font-size:36px;padding:16px">◀</button><button class="bigbtn grow" id="bR" style="font-size:36px;padding:16px">▶</button></div><div class="hint">El carro acelera solo. Gira con ◀ ▶, pasa a los demás, agarra ⭐ y pisa ⚡ para el turbo</div>`;
     const cv = $('#cv'), ctx = cv.getContext('2d'), W = cv.width, H = cv.height, lamps = $$('#sem i'), parts = mkParts(), eng = engine();
     const segLen = 200, rumble = 3, roadW = 2000, lanes = 3, camH = 1000, drawDist = 110, fogDens = 4, camDepth = 1 / Math.tan(50 * Math.PI / 180), playerZ = camH * camDepth, maxSpeed = segLen * 52, accel = maxSpeed / 4, offDecel = -maxSpeed / 2, offLimit = maxSpeed * .55, centrifugal = .13, CARW = 620, pW = CARW / roadW;
     const CL = { L: { road: '#6b6f7a', grass: '#3fae4a', rumble: '#e5383b', lane: '#f4f4f4' }, D: { road: '#666a75', grass: '#39a144', rumble: '#f4f4f4' }, F: { road: '#fff', grass: '#fff', rumble: '#fff' }, F2: { road: '#111', grass: '#111', rumble: '#111' } };
-    let segs = [], trackLen = 0, position = 0, speed = 0, px = 0, left = false, right = false, state = 'count', raf, last = 0, dead = false, time = 0, stars = 0, traveled = 0, shake = 0, hillOff = 0, skyOff = 0, bumpT = 0;
+    let segs = [], trackLen = 0, position = 0, speed = 0, px = 0, left = false, right = false, state = 'count', raf, last = 0, dead = false, time = 0, stars = 0, traveled = 0, shake = 0, hillOff = 0, skyOff = 0, bumpT = 0, boostT = 0;
     const lastY = () => segs.length ? segs[segs.length - 1].p2.world.y : 0;
     function addSeg(curve, y) { const n = segs.length; segs.push({ index: n, p1: { world: { y: lastY(), z: n * segLen }, cam: {}, scr: {} }, p2: { world: { y, z: (n + 1) * segLen }, cam: {}, scr: {} }, curve, color: Math.floor(n / rumble) % 2 ? CL.D : CL.L, items: [], clip: 0 }); }
     function addRoad(en, ho, le, curve, y) { const sy = lastY(), ey = sy + (y || 0) * segLen, tot = en + ho + le; for (let n = 0; n < en; n++) addSeg(R3.easeIn(0, curve, n / en), R3.easeInOut(sy, ey, n / tot)); for (let n = 0; n < ho; n++) addSeg(curve, R3.easeInOut(sy, ey, (en + n) / tot)); for (let n = 0; n < le; n++) addSeg(R3.easeInOut(curve, 0, n / le), R3.easeInOut(sy, ey, (en + ho + n) / tot)); }
@@ -49,17 +49,18 @@ function race3dGame() {
     for (let n = 0; n < 6; n++) segs[NS - 1 - n].color = n % 2 ? CL.F : CL.F2;
     for (let n = 30; n < NS - 20; n += 9) { const s = segs[n], r = hash(n * 7 + 3) % 10; s.items.push({ kind: r < 6 ? 'tree' : r < 8 ? 'bush' : 'sign', off: (hash(n) % 2 ? 1 : -1) * (1.35 + (hash(n * 3) % 10) / 14) }); }
     for (let n = 60; n < NS - 30; n += 22) segs[n].items.push({ kind: 'star', off: [-.62, 0, .62][hash(n * 5) % 3] });
-    const rivals = pool.map((c, i) => ({ c, off: [-.62, 0, .62][i % 3], z: (26 + i * 34) * segLen, speed: maxSpeed * (.5 + (stats(c).sp * .03) + (i % 3) * .05), dist: (26 + i * 34) * segLen, bob: i }));
+    for (let n = 150; n < NS - 80; n += 190) segs[n].items.push({ kind: 'bolt', off: [-.62, 0, .62][hash(n * 11) % 3] });
+    const rivals = pool.map((c, i) => ({ c, off: [-.62, 0, .62][i % 3], z: (26 + i * 34) * segLen, speed: maxSpeed * Math.min(.92, (.5 + (stats(c).sp * .03) + (i % 3) * .05) * DK()), dist: (26 + i * 34) * segLen, bob: i }));
     function update(dt) {
       const ps = find(position + playerZ), sp = speed / maxSpeed, dx = dt * 1.8 * Math.max(.25, sp);
       position += dt * speed; traveled += dt * speed; if (position >= trackLen) position -= trackLen;
       hillOff += ps.curve * sp * dt * .12; skyOff += ps.curve * sp * dt * .04;
       if (left) px -= dx; else if (right) px += dx;
       px -= dx * sp * ps.curve * centrifugal;
-      speed += accel * dt; if ((px < -1 || px > 1) && speed > offLimit) { speed += offDecel * dt * .9; if (Math.random() < .5) parts.add({ x: W / 2 + rnd(-40, 40), y: H - 40, vx: rnd(-60, 60), vy: rnd(-60, -10), life: .5, t: .5, col: '#8d6e4a', size: 6, grow: 1, a: .6 }); }
-      px = R3.limit(px, -1.25, 1.25); speed = R3.limit(speed, 0, maxSpeed); bumpT = Math.max(0, bumpT - dt);
-      rivals.forEach(r => { r.z += dt * r.speed; r.dist += dt * r.speed; if (r.z >= trackLen) r.z -= trackLen; const rs = find(r.z); if (rs === ps || rs.index === (ps.index + 1) % NS) { if (speed > r.speed && R3.overlap(px, pW, r.off, pW, .85) && bumpT <= 0) { speed = r.speed * .8; bumpT = .6; shake = 6; sfx.hit(); parts.burst(W / 2, H - 90, 16, ['#fff', '#ffd400', '#ff9a00'], 220, .5, 5); px += (px >= r.off ? .34 : -.34); } } });
-      ps.items.forEach(it => { if (it.kind === 'star' && !it.taken && R3.overlap(px, pW, it.off, .34, 1)) { it.taken = true; stars++; sfx.star(); parts.burst(W / 2 + (it.off - px) * 60, H - 110, 14, ['#ffd400', '#fff3a0', '#fff'], 200, .5, 5); } });
+      boostT = Math.max(0, boostT - dt); speed += accel * dt * (boostT > 0 ? 3 : 1); if ((px < -1 || px > 1) && speed > offLimit) { speed += offDecel * dt * .9; if (Math.random() < .5) parts.add({ x: W / 2 + rnd(-40, 40), y: H - 40, vx: rnd(-60, 60), vy: rnd(-60, -10), life: .5, t: .5, col: '#8d6e4a', size: 6, grow: 1, a: .6 }); }
+      px = R3.limit(px, -1.25, 1.25); speed = R3.limit(speed, 0, maxSpeed * (boostT > 0 ? 1.3 : 1)); bumpT = Math.max(0, bumpT - dt);
+      rivals.forEach(r => { r.z += dt * r.speed; r.dist += dt * r.speed; if (r.z >= trackLen) r.z -= trackLen; const rs = find(r.z); if (rs === ps || rs.index === (ps.index + 1) % NS) { if (speed > r.speed && R3.overlap(px, pW, r.off, pW, .85) && bumpT <= 0 && boostT > 0) { bumpT = .4; parts.burst(W / 2, H - 90, 12, FLAME, 240, .4, 5); sfx.star(); px += (px >= r.off ? .4 : -.4); } else if (speed > r.speed && R3.overlap(px, pW, r.off, pW, .85) && bumpT <= 0) { speed = r.speed * .8; bumpT = .6; shake = 6; sfx.hit(); parts.burst(W / 2, H - 90, 16, ['#fff', '#ffd400', '#ff9a00'], 220, .5, 5); px += (px >= r.off ? .34 : -.34); } } });
+      ps.items.forEach(it => { if (it.kind === 'bolt' && !it.taken && R3.overlap(px, pW, it.off, .4, 1)) { it.taken = true; boostT = 2.6; shake = 5; beep(180, .5, 'sawtooth', .08, 700); say('¡Turbo!'); } if (it.kind === 'star' && !it.taken && R3.overlap(px, pW, it.off, .34, 1)) { it.taken = true; stars++; sfx.star(); parts.burst(W / 2 + (it.off - px) * 60, H - 110, 14, ['#ffd400', '#fff3a0', '#fff'], 200, .5, 5); } });
       eng.set(.15 + sp * .85);
       if (traveled >= trackLen - playerZ) finish();
     }
@@ -69,6 +70,7 @@ function race3dGame() {
       if (it.kind === 'tree') { const w = s * 900, h = w * 1.5; ctx.fillStyle = '#6d4c41'; ctx.fillRect(x - w * .07, y - h * .4, w * .14, h * .4); ctx.fillStyle = '#2e7d32'; ctx.beginPath(); ctx.arc(x, y - h * .62, w * .42, 0, 6.283); ctx.fill(); ctx.fillStyle = '#43a047'; ctx.beginPath(); ctx.arc(x - w * .12, y - h * .72, w * .24, 0, 6.283); ctx.fill(); }
       else if (it.kind === 'bush') { const w = s * 600; ctx.fillStyle = '#388e3c'; ctx.beginPath(); ctx.arc(x - w * .2, y - w * .2, w * .26, 0, 6.283); ctx.arc(x + w * .15, y - w * .24, w * .3, 0, 6.283); ctx.fill(); }
       else if (it.kind === 'sign') { const w = s * 1100, h = w * .5; ctx.fillStyle = '#6b7488'; ctx.fillRect(x - w * .36, y - h * .9, w * .05, h * .9); ctx.fillRect(x + w * .31, y - h * .9, w * .05, h * .9); ctx.fillStyle = '#ffd400'; ctx.fillRect(x - w * .5, y - h * 1.7, w, h * .85); ctx.strokeStyle = '#14213d'; ctx.lineWidth = Math.max(1, w * .02); ctx.strokeRect(x - w * .5, y - h * 1.7, w, h * .85); if (w > 40) { ctx.fillStyle = '#e5383b'; ctx.font = `italic 700 ${Math.round(h * .42)}px "Racing Sans One",Fredoka,sans-serif`; ctx.textAlign = 'center'; ctx.fillText('¡VAMOS!', x, y - h * 1.13); } }
+      else if (it.kind === 'bolt' && !it.taken) { const w = s * 520; ctx.fillStyle = 'rgba(90,200,250,.45)'; ctx.beginPath(); ctx.ellipse(x, y - w * .05, w * .7, w * .16, 0, 0, 6.283); ctx.fill(); ctx.font = `${Math.max(6, Math.round(w))}px serif`; ctx.textAlign = 'center'; ctx.shadowColor = '#5ac8fa'; ctx.shadowBlur = 14; ctx.fillText('⚡', x, y - w * .2); }
       else if (it.kind === 'star' && !it.taken) { const w = s * 420; ctx.font = `${Math.max(6, Math.round(w))}px serif`; ctx.textAlign = 'center'; ctx.shadowColor = '#ffd400'; ctx.shadowBlur = 12; ctx.fillText('⭐', x, y - w * .25 - Math.abs(Math.sin(time * 5)) * w * .2); }
       ctx.restore();
     }
@@ -100,13 +102,14 @@ function race3dGame() {
       const sp = speed / maxSpeed, pw = camDepth / playerZ * CARW * W / 2, py = H / 2 - camDepth / playerZ * R3.lerp(ps.p1.cam.y, ps.p2.cam.y, pp) * H / 2, bounce = Math.sin(time * 34) * 1.4 * sp;
       if (sp > .7) { ctx.strokeStyle = `rgba(255,255,255,${(sp - .65) * .7})`; ctx.lineWidth = 2; for (let i = 0; i < 10; i++) { const a = (i * 137 + time * 400) % 360 * Math.PI / 180, r0 = 150 + (i * 53 + time * 600) % 160; ctx.beginPath(); ctx.moveTo(W / 2 + Math.cos(a) * r0, H * .45 + Math.sin(a) * r0 * .6); ctx.lineTo(W / 2 + Math.cos(a) * (r0 + 40), H * .45 + Math.sin(a) * (r0 + 40) * .6); ctx.stroke(); } }
       if (state === 'go' && Math.random() < .6) parts.add({ x: W / 2 + rnd(-pw * .3, pw * .3), y: py - 6, vx: rnd(-30, 30), vy: rnd(-30, -5), life: .4, t: .4, col: '#e8edf5', size: 5, grow: 1, a: .4 });
+      if (boostT > 0) for (let q = 0; q < 3; q++) parts.add({ x: W / 2 + rnd(-pw * .3, pw * .3), y: py - 4, vx: rnd(-40, 40), vy: rnd(40, 160), life: .3, t: .3, col: FLAME[Math.floor(Math.random() * 5)], size: 9 });
       drawRear(ctx, W / 2, py + bounce, pw, me, { tilt: left ? -1 : right ? 1 : 0, brake: bumpT > 0 });
       parts.step(ctx, dt); ctx.restore();
-      const place = 1 + rivals.filter(r => r.dist > traveled + playerZ).length; $('#g3pos').textContent = '🏁 ' + place + 'º'; $('#g3star').textContent = '⭐ ' + stars; $('#g3kmh').textContent = Math.round(sp * 240) + ' km/h'; $('#g3prog').style.width = Math.min(100, traveled / trackLen * 100) + '%';
+      const place = 1 + rivals.filter(r => r.dist > traveled + playerZ).length; $('#g3pos').textContent = '🏁 ' + place + 'º'; $('#g3star').textContent = '⭐ ' + stars; $('#g3kmh').textContent = Math.round(sp * 240) + ' km/h' + (boostT > 0 ? ' 🔥' : ''); $('#g3prog').style.width = Math.min(100, traveled / trackLen * 100) + '%';
     }
     function finish() {
       if (state === 'done') return; state = 'done'; eng.stop(); const place = clamp(1 + rivals.filter(r => r.dist > traveled + playerZ).length, 1, 8);
-      S.st.races++; if (place === 1) S.st.wins++; const coins = Math.max(2, 14 - place * 2) + stars, med = place === 1 ? '🥇' : place === 2 ? '🥈' : place === 3 ? '🥉' : '🏁';
+      S.st.races++; if (place === 1) S.st.wins++; if (!S.st.g3Best || place < S.st.g3Best) S.st.g3Best = place; const coins = Math.max(2, 14 - place * 2) + stars, med = place === 1 ? '🥇' : place === 2 ? '🥈' : place === 3 ? '🥉' : '🏁';
       if (place === 1) { sfx.win(); confetti(160); say('¡Ganaste el Gran Premio! ¡Campeón!'); } else { sfx.ok(); say(`¡Llegaste en el lugar ${place}! ¡Muy bien!`); }
       award(coins, coins + 3); setTimeout(() => resultCard(body, { medal: med, title: place === 1 ? '¡Primer lugar!' : `Lugar ${place}`, text: `Agarraste ${stars} estrellas en ${Math.round(time)} segundos.`, coins, again: race3dGame }), 700);
     }

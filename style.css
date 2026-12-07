@@ -259,3 +259,24 @@ h2.sec{font-family:'Racing Sans One','Fredoka',sans-serif;font-style:italic;font
 @media(max-width:420px){.kpi small{font-size:12px}.kpi{padding:8px 2px}}
 .vbar .btn.sm{min-height:42px}
 .btn:focus-visible,.x:focus-visible,.gcard:focus-visible,.nav button:focus-visible,.search:focus-visible{outline:4px solid var(--orange);outline-offset:2px}
+
+/* ===== v7: juegos ===== */
+.diff{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:0 0 12px}
+.diff button{min-height:44px;padding:8px 14px;border:3px solid var(--ink);border-radius:14px;background:#fff;font-weight:900;font-size:15px;box-shadow:0 3px 0 var(--ink)}
+.diff button.on{background:linear-gradient(180deg,#ffe14a,#ff9a00)}
+.gcard small.rec{background:rgba(0,0,0,.28);border-radius:99px;padding:2px 8px;display:inline-block;margin-top:6px;font-size:12px}
+.opt.art{display:grid;place-items:center;padding:6px}
+.opt.art svg{width:100%;height:auto;filter:drop-shadow(0 3px 0 rgba(20,33,61,.25))}
+.opts .opt{aspect-ratio:1.15}
+.opt.no{animation:shake .35s}
+.opt.hintp{outline:6px dashed #ffd400;animation:pulse 1s infinite}
+@keyframes shake{0%,100%{transform:translateX(0) scale(.95)}25%{transform:translateX(-8px) scale(.95)}75%{transform:translateX(8px) scale(.95)}}
+@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.06)}}
+.dots2{display:flex;gap:6px;align-items:center}
+.dots2 i{width:14px;height:14px;border-radius:50%;background:rgba(255,255,255,.25);border:2px solid #fff}
+.dots2 i.d{background:#34c759}.dots2 i.c{background:#ffd400;transform:scale(1.25)}
+.pill.streak{background:linear-gradient(180deg,#ff9a00,#e5383b);animation:pulse .8s infinite}
+.mc .f.art{display:grid;place-items:center;padding:4px}
+.mc .f.art svg{width:100%;height:auto}
+.mc.miss .f{outline:4px solid #ff3b30}
+.mc.done{animation:bounce .5s}

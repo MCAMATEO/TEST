@@ -70,7 +70,7 @@ raceGame = function () {
         lanes.forEach((l, i) => {
           if (l.fin) return;
           if (i === 0) { l.v *= (1 - 1.8 * dt); l.pos += (l.v + 6) * dt; }
-          else { l.t -= dt; if (l.t <= 0) { l.t = rnd(.4, 1); l.tgt = 8.5 + st0[i].sp * 1.5 + rnd(-3, 3.5); } l.v += (l.tgt - l.v) * Math.min(1, dt * 3); l.pos += l.v * dt; }
+          else { l.t -= dt; if (l.t <= 0) { l.t = rnd(.4, 1); l.tgt = (8.5 + st0[i].sp * 1.5 + rnd(-3, 3.5)) * DK(); } l.v += (l.tgt - l.v) * Math.min(1, dt * 3); l.pos += l.v * dt; }
           if (l.pos >= 100) { l.pos = 100; l.fin = order.push(l); parts.burst(W - 40, TOP + i * LH + LH / 2, 26, ['#ffd400', '#fff', '#ff6a00', '#12b76a'], 220, .9, 5); }
         });
         scroll += (lanes[0].v + 6) * 16 * dt; eng.set(clamp((lanes[0].v + 6) / 45, 0, 1));
@@ -114,10 +114,10 @@ runGame = function () {
     }
     function loop(ts) {
       if (dead) return; const dt = Math.min(.05, (ts - last) / 1000 || 0); last = ts; tt += dt;
-      const spd = (230 + (40 - time) * 5) * (shield > 0 ? 1.45 : 1);
+      const spd = (230 + (40 - time) * 5) * DK() * (shield > 0 ? 1.45 : 1);
       if (!over) {
         time -= dt; spawn -= dt; scroll += spd * dt; shield = Math.max(0, shield - dt); eng.set(clamp(spd / 560, 0, 1));
-        if (spawn <= 0) { spawn = rnd(.42, .8) / (shield > 0 ? 1.4 : 1); const r = Math.random(), kind = r < .58 ? 'star' : r < .66 ? 'bolt' : r < .85 ? 'cone' : 'oil'; items.push({ lane: Math.floor(Math.random() * 3), y: -40, kind, rot: Math.random() * 6 }); }
+        if (spawn <= 0) { spawn = rnd(.42, .8) / (shield > 0 ? 1.4 : 1); const r = Math.random(), hz = diff() === 'facil' ? .1 : diff() === 'rapido' ? -.08 : 0, kind = r < .58 + hz ? 'star' : r < .66 + hz ? 'bolt' : r < .85 + hz / 2 ? 'cone' : 'oil'; items.push({ lane: Math.floor(Math.random() * 3), y: -40, kind, rot: Math.random() * 6 }); }
         px += (LX[lane] - px) * Math.min(1, dt * 14); tilt *= (1 - Math.min(1, dt * 7));
         items.forEach(it => {
           it.y += spd * dt;
